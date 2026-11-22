@@ -6,7 +6,7 @@ This module declares entity types, template artifacts, and slash-command specifi
 
 ## Contents
 
-- **`module.yaml`**: The module in catalyst's module format v3: its metadata, tiers, the namespace `SE` of its meta-rules (`rr-SE-NNN`) and invariants (`INV-SE-n`) with `aliases:` for the IDs they had before, and its entity types (`BUG`, `REQ`, `HK`, `TEST`, `STEP`, `FEAT`, `ADR`, `RM`) — fields, states, guards, sections and definitions — from which catalyst generates each type's item template and definition.
+- **`module.yaml`**: The module in catalyst's module format v3: its metadata, tiers, default pull-request gates, the namespace `SE` of its meta-rules (`rr-SE-NNN`) and invariants (`INV-SE-n`) with `aliases:` for the IDs they had before, and its entity types (`BUG`, `REQ`, `HK`, `TEST`, `STEP`, `FEAT`, `ADR`, `RM`) — fields, states, guards, sections and definitions — from which catalyst generates each type's item template and definition.
 - **`version.txt`**: Module version indicator, the same as `module.yaml`'s `version`.
 - **`templates/`**: The templates catalyst does not generate: the backlog, a named roadmap's file, and the requirements and features indexes.
 - **`code-of-conduct.module.md`**: The module's document types and slash commands (`create-req` and its alias `create-requirement`, `create-bug`, `create-test`, `create-feature`, `create-step`, `create-adr`, `show-backlog`, `roadmap` (its old `roadmap-add|remove|update|merge` kept as aliases)), composed into the deployed `CODE-OF-CONDUCT.md` §4; agents get them as prompts of the `catalyst mcp` server, and no command file is written into a project.
@@ -93,6 +93,22 @@ those grants, the typical commands per role are:
 | Developer | `/create-bug`, `/create-req` (implementation-driven), implement `REQ-`/`BUG-` |
 | QA / Tester | `/create-bug`, `/create-test`, verify a rule's test coverage |
 | Stakeholder | propose `FEAT-` ideas, propose roadmap items |
+
+## Pull-request gates
+
+From kernel `0.126.0`, `catalyst gate <range>` checks a product pull
+request's commits against this module's default rules (`pull_requests`
+in `module.yaml`, design 35 §4):
+
+- every commit cites an artifact or rule ID, or is a `chore:`;
+- no cited artifact was already finished or turned down when the commit
+  was made: REQ and FEAT `Completed` or `Abandoned`, STEP `done` or
+  `abandoned`, BUG `Closed` or `WontFix`, HK `Completed`, ADR `Rejected`
+  or `Superseded`. A `Draft` artifact never blocks.
+
+A merge proposes a cited STEP → `done` and a cited BUG → `Fixed`, for the
+artifact's owner to confirm; a REQ is closed by hand. A project changes
+these rules in its `IAM/gates.json` (`catalyst gate --rules` lists them).
 
 ## License
 
