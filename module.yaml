@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 3.8.0
+version: 3.9.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -31,6 +31,28 @@ tiers:
     artifact: BUG
   - id: feature
     artifact: REQ
+
+# Pull requests as gates (design 35 §4, REQ-000127; kernel >=0.126.0 reads
+# them, an older kernel ignores them). A project changes them in its
+# IAM/gates.json `pull_requests` section: a rule with one of these ids
+# replaces it, `off` turns it off. `block`: what fails a product pull request
+# (`catalyst gate`). `propose`: what its merge proposes, for the artifact's
+# owner to confirm; a REQ is closed by hand.
+pull_requests:
+  block:
+    - id: cites-an-artifact
+      check: cites
+    - id: no-finished-artifact
+      check: cited-state
+      types: [REQ, STEP, BUG, FEAT, HK, ADR]
+      states: [Completed, Abandoned, done, abandoned, Closed, WontFix, Rejected, Superseded]
+  propose:
+    - id: step-done
+      type: STEP
+      to: done
+    - id: bug-fixed
+      type: BUG
+      to: Fixed
 
 # The types (module format v3): catalyst generates each item template and
 # definition from these declarations; a file listed under templates: or
