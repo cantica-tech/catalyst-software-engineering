@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 3.10.0
+version: 4.0.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -19,7 +19,7 @@ aliases:
   INV-15: INV-SE-3
   INV-27: INV-SE-4
   INV-28: INV-SE-5
-kernel_version: ">=0.129.0"
+kernel_version: ">=0.130.0"
 
 # Ceremony tiers (rr-META-006, kernel >=0.55.0 reads them; an older kernel
 # applies the same three by default). SE-L1: the tier decides the artifact.
@@ -561,11 +561,34 @@ required_paths:
     invariant: INV-SE-3
     seed: templates/roadmap.template.md
 
+# The roles this module declares and owns (fw-IDENTITY-000020, kernel >=0.130.0): each grants only this module's
+# commands. What a criterion's people do with the kernel's own commands comes from the kernel's roles, which this
+# module never names; `catalyst role document` composes both for the provider.
 roles:
   - id: product-owner
-    actions: ["/roadmap", "/show-backlog"]
+    name: Product Owner
+    actions: ["approve and prioritize requirements", "/create-req", "/create-requirement", "/create-feature", "/roadmap", "/show-backlog"]
+    reconciliation: propose
   - id: scrum-master
-    actions: ["/roadmap", "/show-backlog"]
+    name: Scrum Master / Delivery Lead
+    actions: ["review the open work", "/roadmap", "/show-backlog"]
+    reconciliation: propose
+  - id: tech-lead
+    name: Tech Lead / Architect
+    actions: ["vet a requirement's rule target(s)", "/create-adr", "/create-req", "/create-requirement", "/create-step"]
+    reconciliation: full
+  - id: developer
+    name: Developer
+    actions: ["implement requirements and bugs", "/create-bug", "/create-req", "/create-requirement", "/create-step", "/create-test"]
+    reconciliation: propose
+  - id: qa
+    name: QA / Tester
+    actions: ["verify a rule's test coverage", "/create-bug", "/create-test"]
+    reconciliation: propose
+  - id: stakeholder
+    name: Stakeholder
+    actions: ["propose feature ideas and roadmap items"]
+    reconciliation: none
 
 contributions:
   rules_of_rules: rules-of-rules.module.md
