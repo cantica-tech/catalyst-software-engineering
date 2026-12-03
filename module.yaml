@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 3.9.0
+version: 3.10.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -19,7 +19,7 @@ aliases:
   INV-15: INV-SE-3
   INV-27: INV-SE-4
   INV-28: INV-SE-5
-kernel_version: ">=0.123.0"
+kernel_version: ">=0.129.0"
 
 # Ceremony tiers (rr-META-006, kernel >=0.55.0 reads them; an older kernel
 # applies the same three by default). SE-L1: the tier decides the artifact.
@@ -53,6 +53,18 @@ pull_requests:
     - id: bug-fixed
       type: BUG
       to: Fixed
+
+# Guides (fw-STRUCTURE-000039, REQ-000132; kernel >=0.129.0 reads them, an
+# older kernel ignores them): how to write one kind of file. Each version is
+# a template, guides/<name>/TEMPLATE-GUIDE-<NAME>-v<N>.md, never edited once
+# released; {{agent}} and {{project}} are filled from the deployment. The
+# kernel renders it once into the criterion and `catalyst guide for <path>`
+# serves it only for the files `applies_to` matches.
+guides:
+  instruction-files:
+    version: 1
+    applies_to: ["**/*.instructions.md", "**/copilot-instructions.md", "**/AGENTS.md"]
+    command: /write-instructions
 
 # The types (module format v3): catalyst generates each item template and
 # definition from these declarations; a file listed under templates: or

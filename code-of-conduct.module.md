@@ -88,6 +88,10 @@ runs it.
   refresh `development/BACKLOG.md` with the result, and refresh every
   active `development/roadmaps/<name>.md`'s Status/Linked columns from
   the `FEAT-`/`REQ-` each row is linked to.
+- `/write-instructions <path> [<intent>]` — write or revise one of the
+  agent's instruction files (`copilot-instructions.md`, `AGENTS.md`,
+  `*.instructions.md`) against the module's `instruction-files` guide;
+  refuses any other file. Never for code.
 
 Work (a bug, a requirement, a house-keeping item, a test, a step) may name
 who does it: add `--field Assignee=<registered user>` to its `catalyst new`
@@ -246,3 +250,15 @@ missing rather than inventing it. A decision is the person's: set it
 `Decided by`, only when they say so (L4), and each decision it supersedes
 `Superseded` in the same turn. Never rewrite an accepted decision: a change
 of mind is a new `ADR-` that supersedes it.
+
+When the user enters `/write-instructions <path> [<intent>]`, run `catalyst
+guide for <path>`. When it prints nothing, refuse: the guide covers only
+instruction files, never code or other documents. Otherwise follow the guide
+it prints while you write `<path>`: read the file and the code it speaks
+about first, decide keep, rewrite, move or delete for each rule, cut what
+the agent can infer from the code, and put each rule where the guide says
+it belongs (that may be another instruction file, a skill, a linter or a
+test rather than this file). Show the user what you would change and why,
+rule by rule, and write it only once they agree. An instruction file is
+part of the project, not of catalyst: the change is a `chore:` unless it
+changes a rule's behaviour (SE-L1), journaled like any other project file.
