@@ -90,7 +90,8 @@ runs it.
   the `FEAT-`/`REQ-` each row is linked to.
 - `/write-instructions <path> [<intent>]` — write or revise one of the
   agent's instruction files (`copilot-instructions.md`, `AGENTS.md`,
-  `*.instructions.md`) against the module's `instruction-files` guide;
+  `CLAUDE.md`, `GEMINI.md`, `QWEN.md`, `*.instructions.md`) against the
+  module's `instruction-files` guide;
   refuses any other file. Never for code.
 
 Work (a bug, a requirement, a house-keeping item, a test, a step) may name
