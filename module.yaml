@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 4.0.0
+version: 4.1.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -63,7 +63,7 @@ pull_requests:
 guides:
   instruction-files:
     version: 1
-    applies_to: ["**/*.instructions.md", "**/copilot-instructions.md", "**/AGENTS.md"]
+    applies_to: ["**/*.instructions.md", "**/copilot-instructions.md", "**/AGENTS.md", "**/CLAUDE.md", "**/GEMINI.md", "**/QWEN.md"]
     command: /write-instructions
 
 # The types (module format v3): catalyst generates each item template and
