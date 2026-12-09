@@ -19,7 +19,7 @@ aliases:
   INV-15: INV-SE-3
   INV-27: INV-SE-4
   INV-28: INV-SE-5
-kernel_version: ">=0.130.0"
+kernel_version: ">=0.133.0"
 
 # Ceremony tiers (rr-META-006, kernel >=0.55.0 reads them; an older kernel
 # applies the same three by default). SE-L1: the tier decides the artifact.
@@ -189,6 +189,8 @@ entities:
       Completed:
         - nonempty: Steps
         - children_closed: Steps
+        # rr-SE-006: each functional requirement links its tests; requirements completed before it are spared.
+        - subsections_have: "Functional requirements / Tests since 2026-12-10"
     sections:
       - Vetted against existing rules: |
           Per `Rules-of-Rules.md` §1: confirm this requirement was checked against
@@ -222,7 +224,11 @@ entities:
       - Functional requirements: |
           List the requirements in a structured way. Each item should reference one or
           more source rules, name the relevant application area, and include
-          acceptance criteria that can be tested directly.
+          acceptance criteria that can be tested directly. Once the steps are
+          done, each one's **Tests** links the tests that answer its acceptance
+          criteria, by their place in the code, with when they last passed
+          (`Rules-of-Rules.md` rr-SE-006): the requirement is not `Completed`
+          while one links none.
 
           ### Requirement 1 — <short title>
 
@@ -232,6 +238,7 @@ entities:
           - **Acceptance criteria**:
             - ...
             - ...
+          - **Tests**: *(once the steps are done: a link per test, its file › test name, and when they last passed)*
       - UI requirements: |
           Capture any requirements that affect the interface in a specific UI area.
 
@@ -340,9 +347,19 @@ entities:
         to: STEP
         backref: Tests
         hint: "`STEP-NNNNNN` list this test verifies — optional, zero or more"
+      Location:
+        kind: text
+        hint: "where the test lives in the code: its file and test name, as a link when it can be (`[tests/test_x.py › test_y](tests/test_x.py)`) — filled whenever the test exists in the code (`Rules-of-Rules.md` rr-SE-006)"
+      Last passed:
+        kind: text
+        hint: "the date of its last successful run and the command that ran it (`2026-12-09 — pytest tests/test_x.py -k test_y`) — required to be `Passing` (`Rules-of-Rules.md` rr-SE-004, rr-SE-006)"
     states: [Draft, Active, Passing, Failing, Disabled]
     initial: Draft
     closed: [Passing]
+    guards:
+      Passing:
+        # rr-SE-006: a passing test says when it last passed; tests passing before it are spared.
+        - nonempty: Last passed since 2026-12-10
     sections:
       - Description: |
           What this test verifies, and why it's worth tracking as its own
