@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 4.1.0
+version: 4.2.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
