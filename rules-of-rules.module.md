@@ -72,9 +72,22 @@ it under `Supersedes`, and the old one becomes `Superseded`. A decision is
 not work: it has no tier and no steps, and the work it calls for is a
 requirement, a bug or a chore of its own.
 
+## 6. `rr-SE-006` A requirement's tests answer its functional requirements one by one
+
+Once a requirement's steps are done, its tests are written: comprehensive
+tests that answer each functional requirement's acceptance criteria, one
+functional requirement at a time, and run. Under each functional
+requirement, a `- **Tests**:` item links them by their place in the code
+(file and test name) and says when they last passed. A requirement is not
+`Completed` while a functional requirement links no test (its guard,
+requirements completed from 2026-12-10 on). A `TEST-` records, whenever it
+can, where the test lives in the code (`Location`) and its last successful
+run (`Last passed`); it is not `Passing` without the latter.
+
 ## Closing work: what `validate` cannot check
 
-`catalyst validate` checks that a closed requirement names a step. The
-rest is judgment: a requirement is `Completed` once its acceptance criteria
-and rule targets are in the implementation, and a bug is `Closed` once its
+`catalyst validate` checks that a closed requirement names a step and that
+each functional requirement links a test (rr-SE-006). The rest is judgment:
+a requirement is `Completed` once its acceptance criteria and rule targets
+are in the implementation and the linked tests pass, and a bug is `Closed` once its
 test plan names the test covering the fix.

@@ -117,8 +117,11 @@ When the user enters `/create test: ...` or `/create-test: ...`, run `catalyst n
 --field Targets=<rule IDs> --field Domain=<CODE> [--field Requirements=<REQ-ids>]
 [--field Steps=<STEP-ids>] --command /create-test --tier feature --as <signer>`
 (it refuses an ID that doesn't exist and cites the test back in each named
-requirement's/step's `Tests`), then write its sections. A test is not exempt
-from `CODE-OF-CONDUCT.md` §1: if the domain or target rule cannot be
+requirement's/step's `Tests`), then write its sections. Whenever the test
+exists in the code, fill `Location` (its file and test name, as a link), and
+once it has run successfully, `Last passed` (the date and the command): it
+is not `Passing` without it (`Rules-of-Rules.md` rr-SE-006). A test is not
+exempt from `CODE-OF-CONDUCT.md` §1: if the domain or target rule cannot be
 inferred, prompt for both first.
 
 When the user enters `/create feature: ...` or `/create-feature: ...`, run `catalyst new FEAT --title "<t>"
@@ -146,6 +149,14 @@ parent is a `BUG-`). It refuses a parent that doesn't exist and cites the
 step back in the parent's `Steps`. Do not prompt for a domain or rule
 target — the step inherits its parent's `Targets`/`Domain`. A step starts
 `planned` unless the user says work is already underway (`in-progress`).
+
+When a requirement's last step becomes `done` (`Rules-of-Rules.md`
+rr-SE-006): write comprehensive tests answering its functional requirements
+one by one — each acceptance criterion checked by at least one test — and
+run them. Under each functional requirement, fill `- **Tests**:` with a link
+per test, `[<file> › <test name>](<path>)`, and when they last passed. Only
+then offer to move the requirement to `Completed`; `catalyst status set`
+refuses while a functional requirement links no test.
 
 When the user enters `/roadmap add <name> <file>: ...`, refuse with a clear
 message if `development/roadmaps/<name>.md` already exists (point to
