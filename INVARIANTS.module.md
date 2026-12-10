@@ -64,12 +64,12 @@ a kernel invariant and keep its number.
   `/roadmap remove` never deletes a roadmap with linked items; it retires
   it in place.
 - **INV-16 — Role signing *(module part)*.** Every dev-artifact
-  (`BUG-`/`REQ-`/`HK-`/`TEST-`), step, feature, and roadmap item carries a
+  (`BUG-`/`REQ-`/`HK-`/`TEST-`), functional requirement, step, feature, and roadmap item carries a
   `Signed-off-by` field; with kernel 0.93.0 or later, its signer's roles
   must grant the command that writes it (`/create`, or its alias such as
   `/create-req`; `/status`), as for the kernel's.
 - **INV-26 — Signed entity IDs *(module part)*.** Every `BUG-`/`REQ-`/
-  `HK-`/`TEST-`, `FEAT-`, `RM-`, and `STEP-` ID carries its
+  `HK-`/`TEST-`, `FR-`, `FEAT-`, `RM-`, and `STEP-` ID carries its
   creator/signer's `userid` as a trailing `-XXXXXXXX` suffix, assigned once
   at creation and never changed thereafter, appended after the zero-padded
   sequence number (`Rules-of-Rules.md` rr-META-020).
@@ -94,13 +94,16 @@ a kernel invariant and keep its number.
   invariant (INV-5): a test always carries its own `Targets`/`Domain`
   and is subject to `CODE-OF-CONDUCT.md` §1. Its own top-level
   `tests/` folder, sibling of `requirements/`/`steps/`, full INV-20
-  treatment. Two additional, independent `(0,n)` fields — `Requirements`
-  (zero or more `REQ-NNNNNN`) and `Steps` (zero or more `STEP-NNNNNN`)
-  it verifies — both optional; a test naming neither is valid as long as
-  it still carries `Targets`/`Domain`. Many-to-many: one requirement or
-  step may be verified by several tests, and one test may verify several
-  requirements and/or steps at once. Back-referenced on the other side:
-  a requirement and a step each gain their own `Tests` field, listing
-  every `TEST-NNNNNN` that names them — populated automatically by
-  `/create-test` in the same action, never hand-edited
-  (`Rules-of-Rules.md` rr-SE-004).
+  treatment. Two additional, independent `(0,n)` fields — `Functional
+  requirements` (zero or more `FR-NNNNNN`; since module 5.0.0, where it
+  replaced `Requirements`) and `Steps` (zero or more `STEP-NNNNNN`) it
+  verifies; a test naming neither is valid as long as it still carries
+  `Targets`/`Domain`. Many-to-many: one functional requirement or step may
+  be verified by several tests, and one test may verify several of them.
+  Back-referenced on the other side: a functional requirement and a step
+  each have their own `Tests` field, listing every `TEST-NNNNNN` that names
+  them — populated automatically by `/create-test` in the same action, never
+  hand-edited (`Rules-of-Rules.md` rr-SE-004). A functional requirement
+  (`FR-NNNNNN`, `functional-requirements/`, full INV-20 treatment) names
+  exactly one requirement (`Requirement`) and inherits its rule target
+  (`Rules-of-Rules.md` rr-SE-006, rr-SE-007).

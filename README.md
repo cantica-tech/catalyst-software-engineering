@@ -46,11 +46,19 @@ rule, which belongs to a domain.
   happens. A requirement needs at least one before it closes; a bug's are
   optional. Neither reaches a closed state until every step opened
   against it is done or abandoned (INV-SE-4).
+- **Functional requirements.** Each functional requirement of a requirement
+  is an `FR-NNNNNN` record (`functional-requirements/`), created with it via
+  `/create-fr`, listed in the requirement's `## Functional requirements`
+  section and inheriting its rule target. It is `Verified` once its tests
+  all pass, or `Not testable` with the reason none can be written; a
+  requirement is not `Completed` while one is open (rr-SE-006, rr-SE-007).
 - **Tests.** `TEST-NNNNNN` records (`tests/`) are a fourth rule-targeting
   dev-artifact type, created via `/create-test` with their own
-  `Targets`/`Domain`. A test may also name `(0,n)` requirements and
-  `(0,n)` steps it verifies; the other side's `Tests` field is
-  back-filled automatically (INV-SE-5).
+  `Targets`/`Domain`. A test names the `(0,n)` functional requirements and
+  `(0,n)` steps it verifies, and is shown under the first functional
+  requirement; the other side's `Tests` field is back-filled automatically
+  (INV-SE-5). At least one test is planned for each functional requirement
+  when it is created.
 - **Backlog.** `development/BACKLOG.md` is seeded from
   `templates/backlog.template.md` and overwritten in full by
   `/show-backlog` on every run, which also refreshes every roadmap's
@@ -69,6 +77,7 @@ Each entity type gets the kernel's uniform artifact-type shape (kernel
 
 ```
     requirements/      requirements.md   TEMPLATE-REQUIREMENT-vN.md
+    functional-requirements/ functional-requirements.md TEMPLATE-FUNCTIONAL-REQUIREMENT-vN.md
     steps/             steps.md          TEMPLATE-STEP-vN.md
     tests/             tests.md          TEMPLATE-TEST-vN.md
     features/          features.md       TEMPLATE-FEATURE-vN.md

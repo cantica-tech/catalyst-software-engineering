@@ -45,13 +45,20 @@ runs it.
   `development/bugs/bugs.md`, and track it in the same workflow as any other bug.
 - `/create req <title>` (`/create-req`, `/create-requirement`) — create a new requirement artifact
   immediately, register it in `requirements/requirements.md`, and track it in
-  the same workflow.
+  the same workflow; each of its functional requirements is created with it as
+  an `FR-`, each with at least one planned `TEST-` (`Rules-of-Rules.md`
+  `rr-SE-006`).
+- `/create fr <REQ-id> <title>` (`/create-fr`) — create one functional requirement of an
+  existing requirement, register it in `functional-requirements/functional-requirements.md`,
+  append it to the requirement's `Functional requirements`, and plan its first
+  `TEST-`. Never prompts for a rule target or domain: it inherits its
+  requirement's.
 - `/create test <title>` (`/create-test`) — create a new test artifact immediately, register it in
   `tests/tests.md`, and track it in the same workflow as any other development
   artifact. Prompts for a rule target and domain like
   `/create-bug`/`/create-req` — a test is not exempt from `CODE-OF-CONDUCT.md`
-  §1. Optionally accepts `(0,n)` requirements and/or `(0,n)` steps it verifies
-  (`Rules-of-Rules.md` `rr-SE-004`); neither is required. Named
+  §1. Names the `(0,n)` functional requirements (`FR-`) and the `(0,n)` steps it
+  verifies (`Rules-of-Rules.md` `rr-SE-004`). Named functional
   requirements/steps get the new test's ID appended to their own `Tests` field
   in the same action.
 - `/create feature <title>` (`/create-feature`) — create a new feature entry immediately and register it
@@ -111,13 +118,32 @@ When the user enters `/create req: ...`, `/create-req:` or `/create-requirement:
 [--field Feature=<FEAT-id>] --command /create-req --tier feature --as <signer>`
 (it starts `Draft` and cites the requirement back in the feature's
 `Requirement(s)`), then write its sections. If the domain or target rule
-cannot be inferred, prompt for both first.
+cannot be inferred, prompt for both first. Then, for each functional
+requirement, run `/create-fr` (below) — so each is an `FR-` with at least one
+planned `TEST-` — and list them, one line each (`` `FR-NNNNNN` — <title> ``), in
+the requirement's `## Functional requirements` section (`Rules-of-Rules.md`
+rr-SE-006).
+
+When the user enters `/create fr <REQ-id>: ...` or `/create-fr ...`, run `catalyst new FR --title
+"<t>" --field Requirement=<REQ-id> --command /create-fr --tier feature --as
+<signer>` (it refuses a requirement that doesn't exist and cites the
+functional requirement back in the requirement's `Functional requirements`),
+then write its Source rules, Description and Acceptance criteria. Do not
+prompt for a domain or rule target: it inherits its requirement's. Then plan
+its test: `catalyst new TEST --title "<what it checks>" --field Targets=<the
+requirement's Targets> --field Domain=<the requirement's Domain> --field
+"Functional requirements=<FR-id>" --command /create-test --tier feature --as
+<signer>`, its Procedure and Expected outcome drawn from the acceptance
+criteria; more than one when the criteria call for it. When no test can be
+written or defined for it, plan none: write its `## Why no test` (why, and how
+it is checked instead) and, once the requirement's steps are done, close it
+`Not testable` (`Rules-of-Rules.md` rr-SE-007).
 
 When the user enters `/create test: ...` or `/create-test: ...`, run `catalyst new TEST --title "<t>"
---field Targets=<rule IDs> --field Domain=<CODE> [--field Requirements=<REQ-ids>]
+--field Targets=<rule IDs> --field Domain=<CODE> [--field "Functional requirements=<FR-ids>"]
 [--field Steps=<STEP-ids>] --command /create-test --tier feature --as <signer>`
 (it refuses an ID that doesn't exist and cites the test back in each named
-requirement's/step's `Tests`), then write its sections. Whenever the test
+functional requirement's/step's `Tests`), then write its sections. Whenever the test
 exists in the code, fill `Location` (its file and test name, as a link), and
 once it has run successfully, `Last passed` (the date and the command): it
 is not `Passing` without it (`Rules-of-Rules.md` rr-SE-006). A test is not
@@ -151,12 +177,14 @@ target — the step inherits its parent's `Targets`/`Domain`. A step starts
 `planned` unless the user says work is already underway (`in-progress`).
 
 When a requirement's last step becomes `done` (`Rules-of-Rules.md`
-rr-SE-006): write comprehensive tests answering its functional requirements
-one by one — each acceptance criterion checked by at least one test — and
-run them. Under each functional requirement, fill `- **Tests**:` with a link
-per test, `[<file> › <test name>](<path>)`, and when they last passed. Only
-then offer to move the requirement to `Completed`; `catalyst status set`
-refuses while a functional requirement links no test.
+rr-SE-006): for each of its functional requirements, write its planned tests
+in the code — comprehensive, each acceptance criterion checked by at least
+one — and run them. Fill each `TEST-`'s `Location` (`[<file> › <test
+name>](<path>)`), `Last passed` and Actual outcome, and move it `Passing`;
+then move the functional requirement `Verified`, or `Not testable` with its
+`## Why no test` written (rr-SE-007). Only then offer to move the
+requirement to `Completed`; `catalyst status set` refuses while one of its
+functional requirements is open.
 
 When the user enters `/roadmap add <name> <file>: ...`, refuse with a clear
 message if `development/roadmaps/<name>.md` already exists (point to
