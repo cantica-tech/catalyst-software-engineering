@@ -90,17 +90,13 @@ class Requirement:
 
 def field_value(text: str, name: str) -> str:
     """The value of `| **<name>** | ... |` in an artifact's field table, or ''."""
-    m = re.search(
-        rf"^\|\s*\*\*{re.escape(name)}\*\*\s*\|(.*)\|\s*$", text, re.MULTILINE
-    )
+    m = re.search(rf"^\|\s*\*\*{re.escape(name)}\*\*\s*\|(.*)\|\s*$", text, re.MULTILINE)
     return m.group(1).strip() if m else ""
 
 
 def ids_in(value: str, prefix: str | None = None) -> list[str]:
     """The entity IDs a text names, in order, once each (only those of `prefix` when given)."""
-    found = re.findall(
-        ID if prefix is None else rf"{prefix}-\d{{6}}-[A-Za-z0-9]{{8}}", value
-    )
+    found = re.findall(ID if prefix is None else rf"{prefix}-\d{{6}}-[A-Za-z0-9]{{8}}", value)
     return list(dict.fromkeys(found))
 
 
@@ -116,7 +112,7 @@ def section(text: str, heading: str) -> tuple[int, int] | None:
 def clean_title(raw: str) -> str:
     """A functional requirement's title: its heading or lead, without a numbering prefix, at most 100 characters."""
     t = re.sub(
-        r"^(Requirement\s+\d+\s*[—–:-]\s*|FR-?\d+\s*[:.—–-]\s*|\d+[.)]\s*)",
+        r"^(Requirement\s+\d+\s*[—\u2013:-]\s*|FR-?\d+\s*[:.—\u2013-]\s*|\d+[.)]\s*)",
         "",
         raw.strip(),
         flags=re.IGNORECASE,
@@ -133,9 +129,7 @@ def clean_title(raw: str) -> str:
 def labelled(body: str) -> dict[str, str]:
     """A 4.x subsection's `- **<label>**: ...` items, each with its indented continuation lines."""
     out: dict[str, str] = {}
-    pattern = re.compile(
-        r"^- \*\*([^*]+)\*\*\s*:?(.*(?:\n(?:[ \t]+.*|[ \t]*(?=\n)))*)", re.MULTILINE
-    )
+    pattern = re.compile(r"^- \*\*([^*]+)\*\*\s*:?(.*(?:\n(?:[ \t]+.*|[ \t]*(?=\n)))*)", re.MULTILINE)
     for m in pattern.finditer(body):
         label = m.group(1).strip()
         if label in LABELS:
@@ -170,9 +164,7 @@ def from_subsection(heading: str, body: str) -> Functional:
 def from_item(item: str) -> Functional:
     """A functional requirement written as a top-level list item."""
     text = re.sub(r"^(\d+[.)]|[-*])\s+", "", item.strip())
-    text = re.sub(
-        r"^(FR-?\d+|Requirement\s+\d+)\s*[:.—–-]\s*", "", text, flags=re.IGNORECASE
-    )
+    text = re.sub(r"^(FR-?\d+|Requirement\s+\d+)\s*[:.—\u2013-]\s*", "", text, flags=re.IGNORECASE)
     lead = re.match(r"\*\*(.+?)\*\*\s*(.*)", text, re.DOTALL)
     if lead:
         title, rest = lead.group(1), lead.group(2)
@@ -279,14 +271,10 @@ class Catalyst:
         """Run it and return its stdout, or raise with its error."""
         code, out, err = self.run(*args)
         if code != 0:
-            raise RuntimeError(
-                f"catalyst {' '.join(args[:3])}…: {(err or out).strip().splitlines()[-1:] or code}"
-            )
+            raise RuntimeError(f"catalyst {' '.join(args[:3])}…: {(err or out).strip().splitlines()[-1:] or code}")
         return out
 
-    def new(
-        self, prefix: str, title: str, fields: dict[str, str], command: str
-    ) -> tuple[str, Path]:
+    def new(self, prefix: str, title: str, fields: dict[str, str], command: str) -> tuple[str, Path]:
         """Create an entity; its ID and file."""
         args = [
             "new",
@@ -363,25 +351,17 @@ def find_entity(criterion: Path, ent: str) -> Path | None:
 
 def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> list[str]:
     """Migrate one requirement; what it did (or would do), one line each."""
-    lines = [
-        f"{req.id} ({req.status or '?'}): {len(req.functional)} functional requirement(s)"
-    ]
+    lines = [f"{req.id} ({req.status or '?'}): {len(req.functional)} functional requirement(s)"]
     state = FR_STATE.get(req.status, "Draft")
     named = {t for f in req.functional for t in f.tests}
-    whole = [
-        t for t in req.tests if t not in named
-    ]  # tests named for the whole requirement
+    whole = [t for t in req.tests if t not in named]  # tests named for the whole requirement
     touched: list[Path] = []
     made: list[tuple[str, str]] = []
     for f in req.functional:
         tests = list(dict.fromkeys(f.tests + whole))
         lines.append(
             f"  FR {f.title!r} [{state}]: "
-            + (
-                f"attach {', '.join(tests)}"
-                if tests
-                else "plan one Draft TEST from its acceptance criteria"
-            )
+            + (f"attach {', '.join(tests)}" if tests else "plan one Draft TEST from its acceptance criteria")
         )
         if not apply:
             continue
@@ -389,11 +369,9 @@ def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> li
         cat.sections(
             fr_id,
             {
-                "Source rules": "\n".join(f.source)
-                or f"- **Source rule(s)**: those of `{req.id}`",
+                "Source rules": "\n".join(f.source) or f"- **Source rule(s)**: those of `{req.id}`",
                 "Description": f.description,
-                "Acceptance criteria": f.criteria
-                or f"- {f.title}, as its description says.",
+                "Acceptance criteria": f.criteria or f"- {f.title}, as its description says.",
             },
         )
         made.append((fr_id, f.title))
@@ -422,8 +400,7 @@ def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> li
                 {
                     "Description": f"Planned for `{fr_id}` ({req.id}) by the software-engineering 5.0.0 migration: "
                     "it checks the functional requirement's acceptance criteria.",
-                    "Procedure": f.criteria
-                    or f"- Check that {f.title[0].lower() + f.title[1:]}.",
+                    "Procedure": f.criteria or f"- Check that {f.title[0].lower() + f.title[1:]}.",
                     "Expected outcome": f"Every acceptance criterion of `{fr_id}` holds.",
                     "Actual outcome": "Not run yet: written and run once the requirement's steps are done.",
                 },
@@ -441,9 +418,7 @@ def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> li
     if span:
         listing = "\n".join(f"- `{i}` — {title}" for i, title in made)
         body = (req.intro + "\n\n" if req.intro else "") + listing + "\n\n"
-        req.path.write_text(
-            text[: span[0]] + "\n" + body + text[span[1] :], encoding="utf-8"
-        )
+        req.path.write_text(text[: span[0]] + "\n" + body + text[span[1] :], encoding="utf-8")
     drop_row(req.path, "Tests")
     touched.append(req.path)
     args = [
@@ -471,15 +446,13 @@ def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> li
 def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve()
     criterion_guess = here.parents[4] if len(here.parents) > 4 else Path.cwd()
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument(
         "--apply",
         action="store_true",
         help="make the changes (default: only say what it would do)",
     )
-    ap.add_argument(
-        "--only", action="append", default=[], help="only this requirement (repeatable)"
-    )
+    ap.add_argument("--only", action="append", default=[], help="only this requirement (repeatable)")
     ap.add_argument("--as", dest="as_user", help="you, as logged in")
     ap.add_argument(
         "--criterion",
@@ -499,38 +472,25 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no catalyst at {pyz}: pass --pyz", file=sys.stderr)
         return 2
     cat = Catalyst(pyz, args.as_user)
-    reqs = [
-        r
-        for p in sorted((criterion / "requirements").glob("REQ-*.md"))
-        if (r := read_requirement(p))
-    ]
+    reqs = [r for p in sorted((criterion / "requirements").glob("REQ-*.md")) if (r := read_requirement(p))]
     if args.only:
-        reqs = [
-            r for r in reqs if r.id in args.only or r.id.rsplit("-", 1)[0] in args.only
-        ]
+        reqs = [r for r in reqs if r.id in args.only or r.id.rsplit("-", 1)[0] in args.only]
     failed = 0
     for r in reqs:
         try:
             print("\n".join(migrate(cat, criterion, r, args.apply)))
         # Report and go on: each requirement is journaled on its own.
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             failed += 1
             print(f"{r.id}: FAILED: {exc}", file=sys.stderr)
     if args.apply and reqs:
-        cat.must(
-            "index", "regen"
-        )  # the indexes show the states the migration set, journaled like any write
+        cat.must("index", "regen")  # the indexes show the states the migration set, journaled like any write
         indexes = [
             "functional-requirements/functional-requirements.md",
             "tests/tests.md",
             "requirements/requirements.md",
         ]
-        files = [
-            x
-            for i in indexes
-            if (criterion / i).exists()
-            for x in ("--file", str(criterion / i))
-        ]
+        files = [x for i in indexes if (criterion / i).exists() for x in ("--file", str(criterion / i))]
         cat.must(
             "journal",
             "append",
@@ -549,9 +509,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     fr_count = sum(len(r.functional) for r in reqs)
     verb = "migrated" if args.apply else "would migrate"
-    print(
-        f"\n{verb} {len(reqs) - failed} requirement(s), {fr_count} functional requirement(s); {failed} failed"
-    )
+    print(f"\n{verb} {len(reqs) - failed} requirement(s), {fr_count} functional requirement(s); {failed} failed")
     if not args.apply:
         print("nothing written: re-run with --apply")
     return 1 if failed else 0
