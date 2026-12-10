@@ -7,8 +7,10 @@
 > `rr-META-009`, `-010`, `-021` and `-022` they were before resolve to them
 > through `module.yaml` `aliases:`, so what cites the old IDs stays valid.
 
-This module's work is bugs (`BUG-`), requirements (`REQ-`), house-keeping
-items (`HK-`) and tests (`TEST-`), each targeting the rules it serves;
+This module's work is bugs (`BUG-`), requirements (`REQ-`) with their
+functional requirements (`FR-`), house-keeping items (`HK-`) and tests
+(`TEST-`), each targeting the rules it serves (a functional requirement
+through its requirement);
 features (`FEAT-`), roadmap items (`RM-`) and steps (`STEP-`) record ideas,
 directions and work done, and target no rule of their own; decisions
 (`ADR-`) record what was decided and name the rules they shape. Their fields,
@@ -54,8 +56,10 @@ of its steps is open; a step is not `done` without its Verification, and
 ## 4. `rr-SE-004` Tests are grounded like requirements
 
 A `TEST-` targets the rules it verifies, like a bug or a requirement, and
-may name the requirements and steps it verifies (both optional, many to
-many; `catalyst new` and `catalyst link` keep the back-references). A test
+names the functional requirements (`FR-`) and may name the steps it
+verifies (many to many; `catalyst new` and `catalyst link` keep the
+back-references). It names functional requirements, never a whole
+requirement (rr-SE-006). A test
 is not `Passing` without its Actual outcome from a real run; `Failing` and
 `Disabled` say why there.
 
@@ -72,22 +76,34 @@ it under `Supersedes`, and the old one becomes `Superseded`. A decision is
 not work: it has no tier and no steps, and the work it calls for is a
 requirement, a bug or a chore of its own.
 
-## 6. `rr-SE-006` A requirement's tests answer its functional requirements one by one
+## 6. `rr-SE-006` A requirement's functional requirements are entities, each with its tests
 
-Once a requirement's steps are done, its tests are written: comprehensive
-tests that answer each functional requirement's acceptance criteria, one
-functional requirement at a time, and run. Under each functional
-requirement, a `- **Tests**:` item links them by their place in the code
-(file and test name) and says when they last passed. A requirement is not
-`Completed` while a functional requirement links no test (its guard,
-requirements completed from 2026-12-10 on). A `TEST-` records, whenever it
-can, where the test lives in the code (`Location`) and its last successful
-run (`Last passed`); it is not `Passing` without the latter.
+Each functional requirement of a requirement is an `FR-` of its own, named
+by its `Requirement` and listed, one line each, in the requirement's
+`## Functional requirements` section; its source rules, description and
+acceptance criteria are written in it. When the requirement is created,
+each functional requirement gets at least one `TEST-`, planned (`Draft`),
+that lists it in its `Functional requirements`. Once the requirement's
+steps are done, those tests are written in the code, answering the
+functional requirement's acceptance criteria one by one, and run. A
+`TEST-` records, whenever it can, where the test lives in the code
+(`Location`) and its last successful run (`Last passed`); it is not
+`Passing` without the latter. A functional requirement is `Verified` once it
+has tests and they all pass; a requirement is not `Completed` while one of
+its functional requirements is open (their guards, from 2026-12-10 on).
+
+## 7. `rr-SE-007` No test: say why
+
+When no test can be written or defined for a functional requirement, it
+says why in its `## Why no test` section, and how it is checked instead,
+and closes as `Not testable`, never as `Verified` (its guard). A
+functional requirement no longer wanted closes as `Dropped`.
 
 ## Closing work: what `validate` cannot check
 
-`catalyst validate` checks that a closed requirement names a step and that
-each functional requirement links a test (rr-SE-006). The rest is judgment:
-a requirement is `Completed` once its acceptance criteria and rule targets
-are in the implementation and the linked tests pass, and a bug is `Closed` once its
-test plan names the test covering the fix.
+`catalyst validate` checks that a closed requirement names a step and has
+no open functional requirement, and that a `Verified` functional
+requirement's tests all pass (rr-SE-006, rr-SE-007). The rest is judgment:
+a requirement is `Completed` once its functional requirements' acceptance
+criteria and its rule targets are in the implementation, and a bug is
+`Closed` once its test plan names the test covering the fix.

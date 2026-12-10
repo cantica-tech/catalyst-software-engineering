@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 4.2.0
+version: 5.0.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -19,7 +19,7 @@ aliases:
   INV-15: INV-SE-3
   INV-27: INV-SE-4
   INV-28: INV-SE-5
-kernel_version: ">=0.133.0"
+kernel_version: ">=0.134.0"
 
 # Ceremony tiers (rr-META-006, kernel >=0.55.0 reads them; an older kernel
 # applies the same three by default). SE-L1: the tier decides the artifact.
@@ -177,11 +177,10 @@ entities:
         to: STEP
         required_when_closed: true
         hint: "`STEP-NNNNNN` list, in creation order, opened against this requirement (`Rules-of-Rules.md` rr-SE-003) — empty while implementation hasn't started. A requirement is feature-tier work (`CODE-OF-CONDUCT.md` §3): it cannot be in a closed state (`Completed`/`Abandoned`) with this field empty — `catalyst validate` reports that as `closed-incomplete` — and does not close until every listed step is `done` or `abandoned` (`Rules-of-Rules.md` rr-SE-003)"
-      Tests:
+      Functional requirements:
         kind: ref-list
-        to: TEST
-        backref: Requirements
-        hint: "`TEST-NNNNNN` list of tests that verify this requirement — empty until `/create-test` names it; back-populated automatically, never hand-edited (`Rules-of-Rules.md` rr-SE-004)"
+        to: FR
+        hint: "`FR-NNNNNN` list of this requirement's functional requirements, in order — each created with it by `/create-fr`; back-populated from each one's `Requirement`, never hand-edited (`Rules-of-Rules.md` rr-SE-006)"
     states: [Draft, Proposed, Vetted, Active, Completed, Abandoned]
     initial: Draft
     closed: [Completed, Abandoned]
@@ -189,8 +188,9 @@ entities:
       Completed:
         - nonempty: Steps
         - children_closed: Steps
-        # rr-SE-006: each functional requirement links its tests; requirements completed before it are spared.
-        - subsections_have: "Functional requirements / Tests since 2026-12-10"
+        # rr-SE-006: every functional requirement is closed (Verified, Not testable or Dropped); requirements
+        # completed before it are spared.
+        - children_closed: Functional requirements since 2026-12-10
     sections:
       - Vetted against existing rules: |
           Per `Rules-of-Rules.md` §1: confirm this requirement was checked against
@@ -222,23 +222,14 @@ entities:
       - Summary: |
           Describe the user problem, requirement scope, or change being requested.
       - Functional requirements: |
-          List the requirements in a structured way. Each item should reference one or
-          more source rules, name the relevant application area, and include
-          acceptance criteria that can be tested directly. Once the steps are
-          done, each one's **Tests** links the tests that answer its acceptance
-          criteria, by their place in the code, with when they last passed
-          (`Rules-of-Rules.md` rr-SE-006): the requirement is not `Completed`
-          while one links none.
+          Each functional requirement is an `FR-` of its own, created with this
+          requirement by `/create-fr` (`Rules-of-Rules.md` rr-SE-006): its source
+          rules, application area, description and acceptance criteria live
+          there, and so do its tests, each a `TEST-` planned when it is created
+          (or, when no test can be written, the reason why: rr-SE-007). List them
+          here, one line each, in order:
 
-          ### Requirement 1 — <short title>
-
-          - **Source rule(s)**: `RULE-ID` or document name
-          - **Application area**: screen, form, component, workflow, or domain area
-          - **Description**: what must be true in that specific part of the app
-          - **Acceptance criteria**:
-            - ...
-            - ...
-          - **Tests**: *(once the steps are done: a link per test, its file › test name, and when they last passed)*
+          - `FR-NNNNNN` — <short title>
       - UI requirements: |
           Capture any requirements that affect the interface in a specific UI area.
 
@@ -271,8 +262,52 @@ entities:
       - Open questions: |
           - ...
       - Related: |
-          Other `BUG-`/`REQ-`/`HK-`/`FEAT-`/`TEST-` IDs, or rule IDs.
-    definition: "A `REQ-NNNNNN` document captures a concrete, application-bound requirement derived from the project's rule documents, or opened to introduce a new feature. It is vetted against every existing rule before being opened, always carries a Domain, and always targets or proposes one or more rules — the main input for tests and acceptance criteria. Lives in the `requirements/` root folder, registered in `requirements.md`."
+          Other `BUG-`/`REQ-`/`HK-`/`FEAT-`/`FR-` IDs, or rule IDs.
+    definition: "A `REQ-NNNNNN` document captures a concrete, application-bound requirement derived from the project's rule documents, or opened to introduce a new feature. It is vetted against every existing rule before being opened, always carries a Domain, and always targets or proposes one or more rules. Its functional requirements are `FR-` entities of their own, each holding its tests; it is not `Completed` while one is open. Lives in the `requirements/` root folder, registered in `requirements.md`."
+  FR:
+    name: "Functional requirement"
+    plural: "Functional requirements"
+    folder: functional-requirements
+    created_by: /create-fr
+    grounding:
+      inherited_from: Requirement
+    status_hint: "exactly one of `Draft` / `Specified` / `Verified` / `Not testable` / `Dropped` (starts `Draft`; `Verified`, `Not testable` and `Dropped` are its closed states)"
+    fields:
+      Requirement:
+        kind: ref
+        required: true
+        to: REQ
+        backref: Functional requirements
+        hint: "the `REQ-NNNNNN` this functional requirement belongs to — **required, exactly one**"
+      Tests:
+        kind: ref-list
+        to: TEST
+        hint: "`TEST-NNNNNN` list of the tests that verify it — at least one, planned when it is created; back-populated from each test's `Functional requirements`, never hand-edited (`Rules-of-Rules.md` rr-SE-006)"
+    states: [Draft, Specified, Verified, Not testable, Dropped]
+    initial: Draft
+    closed: [Verified, Not testable, Dropped]
+    guards:
+      # rr-SE-006: verified only by its tests, all passing.
+      Verified:
+        - nonempty: Tests since 2026-12-10
+        - children_closed: Tests since 2026-12-10
+      # rr-SE-007: no test can be written: say why.
+      Not testable:
+        - section_written: Why no test since 2026-12-10
+    sections:
+      - Source rules: |
+          - **Source rule(s)**: `RULE-ID` or document name
+          - **Application area**: screen, form, component, workflow, or domain area
+      - Description: |
+          What must be true in that specific part of the app.
+      - Acceptance criteria: |
+          - ...
+          - ...
+      - Why no test: |
+          *(only when no test can be written or defined for it: why, and how it is
+          checked instead — it then closes as `Not testable`, `Rules-of-Rules.md`
+          rr-SE-007)*
+    definition: "An `FR-NNNNNN` is one functional requirement of a `REQ-NNNNNN` requirement, named in its `Requirement` field and listed in the requirement's `## Functional requirements` section: what must be true, where, and its acceptance criteria. It inherits its requirement's rule targets. Its tests are `TEST-` entities listing it in their `Functional requirements` (at least one, planned when it is created); it is `Verified` once they all pass, or `Not testable` with the reason none can be written (`Rules-of-Rules.md` rr-SE-006, rr-SE-007). Lives in `functional-requirements/`, created via `/create-fr`."
   HK:
     name: "House-keeping"
     plural: "House-keeping Items"
@@ -322,6 +357,8 @@ entities:
     created_by: /create-test
     grounding: required
     grounding_field: Targets
+    # shown under the functional requirement it verifies (kernel >=0.134.0)
+    parent_field: Functional requirements
     status_hint: "exactly one of `Draft` / `Active` / `Passing` / `Failing` / `Disabled` (the test ETD's `allowed_values`; starts `Draft`; `Passing` is its closed state)"
     fields:
       Assignee:
@@ -337,11 +374,11 @@ entities:
         required: true
         to: domain
         hint: "the `DOMAIN` code(s) of the targeted rule(s), from `rules/domains/` — **required, never free text**"
-      Requirements:
+      Functional requirements:
         kind: ref-list
-        to: REQ
+        to: FR
         backref: Tests
-        hint: "`REQ-NNNNNN` list this test verifies — optional, zero or more"
+        hint: "`FR-NNNNNN` list of the functional requirements this test verifies — zero or more; it is shown under the first (`Rules-of-Rules.md` rr-SE-004, rr-SE-006)"
       Steps:
         kind: ref-list
         to: STEP
@@ -377,8 +414,8 @@ entities:
           Blank until run. Filled in with the real result — `Status` should
           already reflect this before this section does.
       - Related: |
-          Other `TEST-`/`BUG-`/`REQ-`/`STEP-` IDs, or rule IDs.
-    definition: "A `TEST-NNNNNN` verifies that a targeted rule actually holds — a development artifact like `BUG-`/`REQ-`/`HK-`, always carrying its own `Targets`/`Domain` and subject to the same \"no development without a targeted rule\" gate. On top of that, a test may independently name `(0,n)` requirements and `(0,n)` steps it verifies — both optional, and neither implies the other: one requirement or step may be verified by several tests, and one test may verify several requirements and/or steps at once. Lives in `tests/`, created via `/create-test`."
+          Other `TEST-`/`BUG-`/`FR-`/`STEP-` IDs, or rule IDs.
+    definition: "A `TEST-NNNNNN` verifies that a targeted rule actually holds — a development artifact like `BUG-`/`REQ-`/`HK-`, always carrying its own `Targets`/`Domain` and subject to the same \"no development without a targeted rule\" gate. On top of that, a test names the functional requirements (`FR-`) it verifies and may name the steps it verifies — many to many: one functional requirement or step may be verified by several tests, and one test may verify several of them. Lives in `tests/`, created via `/create-test`."
   STEP:
     name: "Step"
     folder: steps
@@ -542,6 +579,12 @@ commands:
   - name: create-test
     description: Create a new rule-linked test artifact
     argument_hint: "[<rule-id>]"
+  - name: create-fr
+    description: Create a functional requirement of a requirement, with its planned test
+    argument_hint: "<REQ-id>"
+  - name: write-instructions
+    description: Write or revise an agent instruction file by the instruction-files guide
+    argument_hint: "<path> [<intent>]"
   - name: create-feature
     description: Create a new feature artifact
   - name: create-step
@@ -584,7 +627,7 @@ required_paths:
 roles:
   - id: product-owner
     name: Product Owner
-    actions: ["approve and prioritize requirements", "/create-req", "/create-requirement", "/create-feature", "/roadmap", "/show-backlog"]
+    actions: ["approve and prioritize requirements", "/create-req", "/create-requirement", "/create-fr", "/create-feature", "/roadmap", "/show-backlog"]
     reconciliation: propose
   - id: scrum-master
     name: Scrum Master / Delivery Lead
@@ -592,15 +635,15 @@ roles:
     reconciliation: propose
   - id: tech-lead
     name: Tech Lead / Architect
-    actions: ["vet a requirement's rule target(s)", "/create-adr", "/create-req", "/create-requirement", "/create-step"]
+    actions: ["vet a requirement's rule target(s)", "/create-adr", "/create-req", "/create-requirement", "/create-fr", "/create-step", "/write-instructions"]
     reconciliation: full
   - id: developer
     name: Developer
-    actions: ["implement requirements and bugs", "/create-bug", "/create-req", "/create-requirement", "/create-step", "/create-test"]
+    actions: ["implement requirements and bugs", "/create-bug", "/create-req", "/create-requirement", "/create-fr", "/create-step", "/create-test", "/write-instructions"]
     reconciliation: propose
   - id: qa
     name: QA / Tester
-    actions: ["verify a rule's test coverage", "/create-bug", "/create-test"]
+    actions: ["verify a rule's test coverage", "/create-bug", "/create-fr", "/create-test"]
     reconciliation: propose
   - id: stakeholder
     name: Stakeholder

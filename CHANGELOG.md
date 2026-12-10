@@ -1,0 +1,29 @@
+# Changelog
+
+What each version of the `software-engineering` module changes for a deployment. A version that changes an entity's
+shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
+changelog started.
+
+## 5.0.0 — unreleased
+
+Requires kernel `0.134.0` (`parent_field`). Migration:
+[`0.134.0/functional-requirement-entities.md`](migrations/0.134.0/functional-requirement-entities.md).
+
+- **Functional requirements are entities** (`FR-NNNNNN`, `/create-fr`, catalyst REQ-000136-yCNjAMXO). Each belongs
+  to one requirement, which lists it in `## Functional requirements`. Its states are `Draft`, `Specified`,
+  `Verified`, `Not testable` and `Dropped`. A requirement completes only once its FRs are closed.
+- **Tests verify functional requirements.** A test's `Requirements` field becomes `Functional requirements`, and it
+  is shown under the first one (`parent_field`). A requirement's `Tests` field is retired.
+- **`rr-SE-007`:** a functional requirement no test can verify closes `Not testable`, saying why in `## Why no test`.
+  `rr-SE-004` and `rr-SE-006` are amended to match.
+- **The migration script** `extract_functional_requirements.py` extracts every requirement's functional requirements,
+  links their tests, and creates a `Draft` test for each FR that has none. It previews by default.
+- **`/write-instructions` is declared in `module.yaml`** and granted to the tech lead and the developer (catalyst
+  RM-000046-yCNjAMXO).
+- The 0.133.0 migration names both templates it changes: `catalyst migrate --apply --template REQ --template TEST`
+  (catalyst RM-000045-yCNjAMXO).
+
+## 4.2.0 — 2026-12-10
+
+Each functional requirement links its tests, and a test records its `Location` and `Last passed`
+(catalyst REQ-000135-yCNjAMXO). Migration: [`0.133.0/functional-requirement-tests.md`](migrations/0.133.0/functional-requirement-tests.md).
