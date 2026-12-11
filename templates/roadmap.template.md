@@ -13,7 +13,7 @@
 > once by a human: `/roadmap-add`/`/roadmap-update`/`/roadmap-merge` add
 > or update its `RM-NNNNNN` rows from an external source file, and
 > `/show-backlog` refreshes each row's `Status`/`Linked` columns from
-> every `FEAT-`/`REQ-` currently linked to it — `Linked` is a
+> every `FEAT-`/`REQ-`/`BUG-` currently linked to it — `Linked` is a
 > comma-separated list, not a single ID (`Rules-of-Rules.md` rr-SE-003: a
 > roadmap item of real size is expected to decompose into more than one
 > requirement). Hand-edit the `Notes` column freely; never hand-edit
@@ -35,9 +35,9 @@
 
 ## Status values
 
-- **Not triaged** — ingested; no `FEAT-`/`REQ-` for it yet (`Linked` empty).
-- **Done** — **every** linked item, `FEAT-NNNNNN` and `REQ-NNNNNN` alike, is in a closed state of its type (`Completed`/`Abandoned` for both), all-`Abandoned` included.
-- **In progress** — not `Done`, and at least one `REQ-NNNNNN` is linked.
+- **Not triaged** — ingested; no `FEAT-`/`REQ-`/`BUG-` for it yet (`Linked` empty).
+- **Done** — **every** linked item, `FEAT-NNNNNN`, `REQ-NNNNNN` and `BUG-NNNNNN` alike, is in a closed state of its type (`Completed`/`Abandoned` for a feature or a requirement, `Closed`/`WontFix` for a bug: an item fixed by a bug), all-`Abandoned` included.
+- **In progress** — not `Done`, and at least one `REQ-NNNNNN` or `BUG-NNNNNN` is linked.
 - **Triaged** — not `Done`, and `Linked` names only `FEAT-NNNNNN`s (see their `Roadmap` field).
 
 `/show-backlog` applies them in that order, the first that holds wins (`CODE-OF-CONDUCT.md` §4). These four are the roadmap ETD's `allowed_values`, exactly as spelled; `Done` is its only closed state.

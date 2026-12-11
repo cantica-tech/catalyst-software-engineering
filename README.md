@@ -38,7 +38,7 @@ rule, which belongs to a domain.
   source ingested via `/roadmap add|update|merge`, retired via
   `/roadmap remove`), which hold `RM-NNNNNN` items triaged into a `FEAT-`
   when someone decides one's worth tracking. A roadmap row's `Linked`
-  field names every `FEAT-`/`REQ-` associated with it — a roadmap item of
+  field names every `FEAT-`/`REQ-`/`BUG-` associated with it — a roadmap item of
   real size decomposes into more than one requirement (INV-SE-3).
 - **Steps.** Below a requirement or a bug, `STEP-NNNNNN` records
   (`steps/`) are one concrete unit of implementation work — files touched,
