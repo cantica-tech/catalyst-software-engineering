@@ -7,7 +7,8 @@ rewrites the section as one line per `FR-` (`Rules-of-Rules.md` rr-SE-006):
 
 - An `FR-` takes its title, source rules, description and acceptance criteria from the requirement. Its state follows
   the requirement's: `Draft` while it is `Draft` or `Proposed`, `Specified` while `Vetted` or `Active`, `Verified`
-  once `Completed`, `Dropped` once `Abandoned`.
+  once `Completed` when tests it names are all `Passing` (else `Specified`, its tests still to write), `Dropped` once
+  `Abandoned`.
 - A `TEST-` the requirement already named (in its `Tests` field, or by ID in a functional requirement's text) is
   attached to the `FR-` it was named under, or to every `FR-` of the requirement when it was named for the whole
   requirement; its `Requirements` row goes. Every other `FR-` gets one `Draft` `TEST-` planned from its acceptance
@@ -114,13 +115,15 @@ def clean_title(raw: str) -> str:
     t = re.sub(
         r"^(Requirement\s+\d+\s*[—\u2013:-]\s*|FR-?\d+\s*[:.—\u2013-]\s*|\d+[.)]\s*)",
         "",
-        raw.strip(),
+        " ".join(raw.split()),  # a wrapped heading or lead reads as one line
         flags=re.IGNORECASE,
     )
     t = t.strip().strip("*").strip().rstrip(".:;,").strip()
     if len(t) > 100:
-        cut = t[:100].rsplit(" ", 1)[0]
-        t = cut.rstrip(",;:") + "…"
+        cut = t[:100].rsplit(" ", 1)[0].rstrip(",;:")
+        if cut.count("`") % 2:  # never leave a code span open
+            cut = cut[: cut.rfind("`")].rstrip(" ,;:(")
+        t = cut + "…"
     if t[:1].islower() and t.split(" ", 1)[0].isalpha():
         t = t[0].upper() + t[1:]
     return t or "Functional requirement"
@@ -169,7 +172,7 @@ def from_item(item: str) -> Functional:
     if lead:
         title, rest = lead.group(1), lead.group(2)
     else:
-        sentence = re.split(r"(?<=[.;])\s", text.split("\n", 1)[0], maxsplit=1)[0]
+        sentence = re.split(r"(?<=[.;])\s", " ".join(text.split()), maxsplit=1)[0]
         title, rest = sentence, text
     f = Functional(title=clean_title(title), description=dedent(rest) or text)
     f.tests = ids_in(text, "TEST")
@@ -349,16 +352,32 @@ def find_entity(criterion: Path, ent: str) -> Path | None:
     return None
 
 
+def test_passing(criterion: Path, test: str) -> bool:
+    """Whether test `test` is `Passing`, the TEST type's closed state."""
+    path = find_entity(criterion, test)
+    return path is not None and field_value(path.read_text(encoding="utf-8"), "Status") == "Passing"
+
+
+def fr_state(criterion: Path, req_status: str, tests: list[str]) -> str:
+    """A functional requirement's state: its requirement's (`FR_STATE`), except that a completed requirement's FR is
+    `Verified` only when tests already verify it, all `Passing` (its guard); otherwise it is `Specified`, its tests
+    still to write."""
+    state = FR_STATE.get(req_status, "Draft")
+    if state == "Verified" and not (tests and all(test_passing(criterion, x) for x in tests)):
+        return "Specified"
+    return state
+
+
 def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> list[str]:
     """Migrate one requirement; what it did (or would do), one line each."""
     lines = [f"{req.id} ({req.status or '?'}): {len(req.functional)} functional requirement(s)"]
-    state = FR_STATE.get(req.status, "Draft")
     named = {t for f in req.functional for t in f.tests}
     whole = [t for t in req.tests if t not in named]  # tests named for the whole requirement
     touched: list[Path] = []
     made: list[tuple[str, str]] = []
     for f in req.functional:
         tests = list(dict.fromkeys(f.tests + whole))
+        state = fr_state(criterion, req.status, tests)
         lines.append(
             f"  FR {f.title!r} [{state}]: "
             + (f"attach {', '.join(tests)}" if tests else "plan one Draft TEST from its acceptance criteria")

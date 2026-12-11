@@ -34,8 +34,8 @@
    other than the criterion's user.
 3. **Apply it**, once the user agrees, with `--apply`. For each requirement, the script creates one FR per
    functional requirement (`/create-fr`), carrying its text and acceptance criteria. The FR's state follows the
-   requirement's: `Draft`/`Proposed` give `Draft`, `Vetted`/`Active` give `Specified`, `Completed` gives `Verified`,
-   `Abandoned` gives `Dropped`. It links to each FR the tests its text names and the requirement's whole `Tests`
+   requirement's: `Draft`/`Proposed` give `Draft`, `Vetted`/`Active` give `Specified`, `Completed` gives `Verified`
+   when the tests it names are all `Passing` (else `Specified`, its tests still to write), `Abandoned` gives `Dropped`. It links to each FR the tests its text names and the requirement's whole `Tests`
    list. An FR that names no test gets a `Draft` test, "Verify: &lt;title&gt;", with the requirement's targets and
    domain. It then drops the requirement's `Tests` row and its tests' `Requirements` rows, rewrites the section as
    the FR list, and journals the requirement's files. At the end it regenerates the indexes. A requirement that

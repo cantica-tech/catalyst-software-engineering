@@ -4,6 +4,16 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## 5.0.1 — 2026-12-11
+
+Requires kernel `0.134.0`. Fixes the 0.134.0 migration script (catalyst BUG-000080-yCNjAMXO); re-run its preview if
+you previewed with 5.0.0.
+
+- A functional requirement's title reads its wrapped lines as one, and a title cut at 100 characters never leaves a
+  code span open.
+- A completed requirement's functional requirement is `Verified` only when the tests it names are all `Passing`, as
+  its guard requires; otherwise it is `Specified`, its tests still to write.
+
 ## 5.0.0 — 2026-12-10
 
 Requires kernel `0.134.0` (`parent_field`). Migration:
