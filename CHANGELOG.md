@@ -4,6 +4,14 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## 5.0.3 — 2026-12-11
+
+Requires kernel `0.134.0`. No migration: a deployment's roadmap rows keep their columns.
+
+- A roadmap row's `Linked` may name a `BUG-`: a roadmap item can turn out to be a fix (SE-L1). `/show-backlog` counts
+  it like a requirement: the row is `In progress` while the bug is open and `Done` once it is `Closed` or `WontFix`
+  (catalyst BUG-000083-yCNjAMXO).
+
 ## 5.0.2 — 2026-12-11
 
 Requires kernel `0.134.0`. Fixes the 0.134.0 migration script (catalyst BUG-000081-yCNjAMXO).

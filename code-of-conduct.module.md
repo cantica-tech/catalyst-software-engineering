@@ -89,12 +89,12 @@ runs it.
   <update file>` folds a partial delta in: add/update only the rows the
   delta mentions, flagging nothing as missing; `remove <name>` deletes
   the file and its `roadmaps.md` entry if no row is linked to a
-  `FEAT-`/`REQ-`, otherwise retires it in place (never hard-deletes a
+  `FEAT-`/`REQ-`/`BUG-`, otherwise retires it in place (never hard-deletes a
   linked roadmap).
 - `/show-backlog` — summarize open work, blockers, and missing links,
   refresh `development/BACKLOG.md` with the result, and refresh every
   active `development/roadmaps/<name>.md`'s Status/Linked columns from
-  the `FEAT-`/`REQ-` each row is linked to.
+  the `FEAT-`/`REQ-`/`BUG-` each row is linked to.
 - `/write-instructions <path> [<intent>]` — write or revise one of the
   agent's instruction files (`copilot-instructions.md`, `AGENTS.md`,
   `CLAUDE.md`, `GEMINI.md`, `QWEN.md`, `*.instructions.md`) against the
@@ -248,13 +248,14 @@ roadmap name then Status;
 **overwrite `development/BACKLOG.md` in full** with the result (from
 `templates/backlog.template.md`'s structure, with a refreshed timestamp),
 **also refresh every active `development/roadmaps/<name>.md`** in place —
-for each `RM-NNNNNN` row, resolve every `FEAT-`/`REQ-` its `Linked` field
+for each `RM-NNNNNN` row, resolve every `FEAT-`/`REQ-`/`BUG-` its `Linked` field
 names (if any — it's a list, not a single id) and set `Status` by the
 first of these that holds: `Not triaged` — nothing linked; `Done` — every
-linked item, `FEAT-` and `REQ-` alike, is in a closed state of its type
-(`Completed` or `Abandoned` for both; a row whose linked items are all
-`Abandoned` is `Done` too); `In progress` — at least one `REQ-` is linked
-(and, the row not being `Done`, some linked item is still open);
+linked item, `FEAT-`, `REQ-` and `BUG-` alike, is in a closed state of its type
+(`Completed` or `Abandoned` for a feature or a requirement, `Closed` or
+`WontFix` for a bug — a roadmap item fixed by a bug, SE-L1; a row whose linked
+items are all `Abandoned` is `Done` too); `In progress` — at least one `REQ-`
+or `BUG-` is linked (and, the row not being `Done`, some linked item is still open);
 `Triaged` — only `FEAT-`s are linked and at least one of them is open;
 leaving `Title`/`Notes`/`Source`
 untouched; journal any roadmap row whose `Status` changed with
