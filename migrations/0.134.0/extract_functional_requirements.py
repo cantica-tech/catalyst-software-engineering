@@ -11,7 +11,8 @@ rewrites the section as one line per `FR-` (`Rules-of-Rules.md` rr-SE-006):
   `Abandoned`.
 - A `TEST-` the requirement already named (in its `Tests` field, or by ID in a functional requirement's text) is
   attached to the `FR-` it was named under, or to every `FR-` of the requirement when it was named for the whole
-  requirement; its `Requirements` row goes. Every other `FR-` gets one `Draft` `TEST-` planned from its acceptance
+  requirement; its `Requirements` row goes (renamed `Functional requirements` on a test older than 5.0.0, which has
+  no such row, before it is linked). Every other `FR-` gets one `Draft` `TEST-` planned from its acceptance
   criteria, grounded like the requirement.
 - The requirement's own `Tests` row goes; its `Functional requirements` row is filled by catalyst's back-references.
 
@@ -20,8 +21,9 @@ signatures, indexes, back-references and the journal are catalyst's; the few edi
 type no longer declares, a state set without a move) are journaled with `catalyst journal append`.
 
 Run it from the project's root. Without `--apply` it only says what it would do. It skips a requirement already
-migrated (its `Functional requirements` names an `FR-`) and one whose section is still the unfilled template, so a
-second run changes nothing.
+migrated (its section lists every `FR-` its `Functional requirements` names) and one whose section is still the
+unfilled template, so a second run changes nothing. A requirement a run left half-way is finished by the next one: it
+reuses the requirement's `FR-`s already made (by title), and the tests and links they already hold.
 
     python3 <criterion>/modules/software-engineering/migrations/0.134.0/extract_functional_requirements.py [--apply]
         [--only REQ-...] [--as <you>] [--pyz <catalyst.pyz>]
@@ -216,9 +218,10 @@ def read_requirement(path: Path) -> Requirement | None:
     span = section(text, "Functional requirements")
     if not req_id or not span:
         return None
-    if ids_in(field_value(text, "Functional requirements"), "FR"):
-        return None  # already migrated
     body = text[span[0] : span[1]]
+    named = ids_in(field_value(text, "Functional requirements"), "FR")
+    if named and all(f"- `{fr}`" in body for fr in named):
+        return None  # already migrated: its section lists every FR it has (a half-way run's FR is not listed yet)
     if any(marker in body for marker in TEMPLATE_MARKERS) or not body.strip():
         return None  # the unfilled template
     if re.fullmatch(r"\s*(- `FR-[^\n]*\n?\s*)+", body):
@@ -352,6 +355,53 @@ def find_entity(criterion: Path, ent: str) -> Path | None:
     return None
 
 
+def rename_row(path: Path, old: str, new: str) -> bool:
+    """Rename the `| **<old>** | ... |` row of an entity's file to an empty `<new>` row, unless it has `<new>`."""
+    text = path.read_text(encoding="utf-8")
+    if re.search(rf"^\|\s*\*\*{re.escape(new)}\*\*\s*\|", text, flags=re.MULTILINE):
+        return False
+    changed = re.sub(
+        rf"^\|\s*\*\*{re.escape(old)}\*\*\s*\|.*\|\s*$",
+        f"| **{new}** | *(none yet)* |",
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if changed != text:
+        path.write_text(changed, encoding="utf-8")
+    return changed != text
+
+
+def existing_frs(criterion: Path, req_id: str) -> dict[str, tuple[str, Path]]:
+    """The `FR-`s of requirement `req_id` already made (by a run that stopped half-way), by title."""
+    found: dict[str, tuple[str, Path]] = {}
+    for p in sorted((criterion / "functional-requirements").glob("FR-*.md")):
+        text = p.read_text(encoding="utf-8")
+        if req_id not in field_value(text, "Requirement"):
+            continue
+        head = re.match(r"#\s*`(FR-\d+-\w+)`\s*—\s*(.*)", text)
+        if head:
+            found.setdefault(head.group(2).strip(), (head.group(1), p))
+    return found
+
+
+def has_sections(path: Path, values: dict[str, str]) -> bool:
+    """Whether the entity at `path` already holds each of these sections with exactly this text."""
+    text = path.read_text(encoding="utf-8")
+    spans = {k: section(text, k) for k in values}
+    return all((s := spans[k]) is not None and text[s[0] : s[1]].strip() == v.strip() for k, v in values.items())
+
+
+def tests_of(criterion: Path, fr_id: str) -> list[str]:
+    """The `TEST-`s whose `Functional requirements` already name `fr_id`."""
+    found = []
+    for p in sorted((criterion / "tests").glob("TEST-*.md")):
+        text = p.read_text(encoding="utf-8")
+        if fr_id in field_value(text, "Functional requirements"):
+            found += ids_in(field_value(text, "ID"), "TEST")[:1]
+    return found
+
+
 def test_passing(criterion: Path, test: str) -> bool:
     """Whether test `test` is `Passing`, the TEST type's closed state."""
     path = find_entity(criterion, test)
@@ -375,26 +425,55 @@ def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> li
     whole = [t for t in req.tests if t not in named]  # tests named for the whole requirement
     touched: list[Path] = []
     made: list[tuple[str, str]] = []
+    earlier = existing_frs(criterion, req.id)  # a run that stopped half-way: reuse, never duplicate
     for f in req.functional:
         tests = list(dict.fromkeys(f.tests + whole))
         state = fr_state(criterion, req.status, tests)
+        reused = earlier.pop(f.title, None)
         lines.append(
-            f"  FR {f.title!r} [{state}]: "
+            f"  FR {f.title!r} [{state}]"
+            + (f" (reuse {reused[0]})" if reused else "")
+            + ": "
             + (f"attach {', '.join(tests)}" if tests else "plan one Draft TEST from its acceptance criteria")
         )
         if not apply:
             continue
-        fr_id, fr_path = cat.new("FR", f.title, {"Requirement": req.id}, "/create-fr")
-        cat.sections(
-            fr_id,
-            {
-                "Source rules": "\n".join(f.source) or f"- **Source rule(s)**: those of `{req.id}`",
-                "Description": f.description,
-                "Acceptance criteria": f.criteria or f"- {f.title}, as its description says.",
-            },
-        )
+        if reused:
+            fr_id, fr_path = reused
+        else:
+            fr_id, fr_path = cat.new("FR", f.title, {"Requirement": req.id}, "/create-fr")
+        sections = {
+            "Source rules": "\n".join(f.source) or f"- **Source rule(s)**: those of `{req.id}`",
+            "Description": f.description,
+            "Acceptance criteria": f.criteria or f"- {f.title}, as its description says.",
+        }
+        if not reused or not has_sections(fr_path, sections):
+            cat.sections(fr_id, sections)
         made.append((fr_id, f.title))
+        held = tests_of(criterion, fr_id) if reused else []
         for t in tests:
+            if t in held:
+                continue
+            p = find_entity(criterion, t)
+            if p and rename_row(p, "Requirements", "Functional requirements"):
+                # A test older than 5.0.0: its retired row becomes the one the link fills, journaled first so the
+                # link's record chains from it.
+                cat.must(
+                    "journal",
+                    "append",
+                    "--command",
+                    COMMAND,
+                    "--action",
+                    "update",
+                    "--artifact",
+                    t,
+                    "--intent",
+                    INTENT + ": the retired `Requirements` row becomes `Functional requirements`",
+                    "--tier",
+                    "feature",
+                    "--file",
+                    str(p),
+                )
             cat.must(
                 "link",
                 t,
@@ -405,7 +484,7 @@ def migrate(cat: Catalyst, criterion: Path, req: Requirement, apply: bool) -> li
                 "--command",
                 COMMAND,
             )
-        if not tests:
+        if not tests and not held:
             fields = {
                 "Targets": ",".join(req.targets),
                 "Functional requirements": fr_id,

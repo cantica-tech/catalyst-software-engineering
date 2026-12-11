@@ -4,6 +4,16 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## 5.0.2 — 2026-12-11
+
+Requires kernel `0.134.0`. Fixes the 0.134.0 migration script (catalyst BUG-000081-yCNjAMXO).
+
+- A test written before 5.0.0, which keeps the retired `Requirements` row and has no `Functional requirements` row,
+  gets that row renamed before the script links it, journaled; the link no longer fails.
+- A re-run finishes a requirement a failed run left half-way. It reuses the functional requirements already made (by
+  title), and the tests and links they already hold, instead of creating them again. A requirement counts as migrated
+  once its section lists every functional requirement it has.
+
 ## 5.0.1 — 2026-12-11
 
 Requires kernel `0.134.0`. Fixes the 0.134.0 migration script (catalyst BUG-000080-yCNjAMXO); re-run its preview if
