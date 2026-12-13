@@ -1,2 +1,5 @@
 # Module releases live in the distribution repository (cantica-tech/cantica-tech), never here.
 catalyst/
+
+# Python bytecode, written when the migrations run.
+__pycache__/
