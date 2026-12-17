@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 5.0.3
+version: 5.1.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -77,6 +77,10 @@ entities:
     location: development
     grounding: required
     grounding_field: Targets
+    # `catalyst brief <file>` shows the bugs a file had before, the most severe first (catalyst REQ-000142; kernel
+    # >=0.138.0 reads these two keys, an older kernel ignores them).
+    in_brief: true
+    brief_order: Severity
     status_hint: "exactly one of `Open` / `Under Review` / `Fixed` / `Closed` / `WontFix` (the bug ETD's `allowed_values`; starts `Open`; `Closed` and `WontFix` are its closed states). A duplicate is closed `WontFix`, naming the original `BUG-` under Related"
     fields:
       Assignee:
