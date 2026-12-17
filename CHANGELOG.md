@@ -4,6 +4,13 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## Unreleased
+
+Requires kernel `0.134.0`; the change takes effect from kernel `0.138.0`. No migration: no file changes shape.
+
+- `BUG` is marked `in_brief`, ranked by `Severity` (`brief_order`): `catalyst brief <file>` shows the bugs a file had
+  before, the most severe first, without `--type` or `--order` (catalyst REQ-000142-yCNjAMXO).
+
 ## 5.0.3 — 2026-12-11
 
 Requires kernel `0.134.0`. No migration: a deployment's roadmap rows keep their columns.
