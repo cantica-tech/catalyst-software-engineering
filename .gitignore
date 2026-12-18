@@ -3,3 +3,4 @@ catalyst/
 
 # Python bytecode, written when the migrations run.
 __pycache__/
+.DS_Store
