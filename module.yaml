@@ -660,16 +660,16 @@ roles:
 # no line names is an admin's to decide. A line grants no command.
 merge:
   REQ:
-    title: { decides: [product-owner], writes: [developer, tech-lead] }
+    title: {decides: [product-owner], writes: [developer, tech-lead]}
     fields:
-      Feature: { decides: [product-owner], writes: [developer, tech-lead] }
-      Targets: { decides: [tech-lead], how: list }
-      Domain: { decides: [tech-lead] }
-      Assignee: { decides: [scrum-master], writes: [developer, tech-lead] }
+      Feature: {decides: [product-owner], writes: [developer, tech-lead]}
+      Targets: {decides: [tech-lead], how: list}
+      Domain: {decides: [tech-lead]}
+      Assignee: {decides: [scrum-master], writes: [developer, tech-lead]}
     sections:
-      Summary: { decides: [product-owner], writes: [developer, tech-lead] }
-      Design / implementation plan: { decides: [tech-lead], writes: [developer] }
-      Test plan: { decides: [qa], writes: [developer] }
+      Summary: {decides: [product-owner], writes: [developer, tech-lead]}
+      Design / implementation plan: {decides: [tech-lead], writes: [developer]}
+      Test plan: {decides: [qa], writes: [developer]}
 
 contributions:
   rules_of_rules: rules-of-rules.module.md
