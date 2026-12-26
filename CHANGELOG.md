@@ -4,6 +4,16 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## Unreleased
+
+Requires kernel `0.139.0`. No migration: no file changes shape.
+
+- The module declares who decides each part of a requirement when two people change it at once (`merge` in
+  `module.yaml`, catalyst REQ-000145-yCNjAMXO, ADR-000053). It settles no merge yet: `catalyst merge table` shows it
+  and `catalyst merge report` says what it would have decided. A criterion changes a line in its `IAM/merge.json`.
+- A Stakeholder's reconciliation level is `propose`, no longer `none`: they may propose a change with `catalyst
+  propose`, for others to decide. It reaches people once the roles are provisioned again in the identity provider.
+
 ## 5.1.0 — 2026-12-17
 
 Requires kernel `0.134.0`; the change takes effect from kernel `0.138.0`. No migration: no file changes shape.

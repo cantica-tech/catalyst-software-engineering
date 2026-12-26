@@ -652,7 +652,24 @@ roles:
   - id: stakeholder
     name: Stakeholder
     actions: ["propose feature ideas and roadmap items"]
-    reconciliation: none
+    reconciliation: propose
+
+# The merge table (catalyst ADR-000053, REQ-000145; kernel >=0.139.0 reads it): which role
+# decides each part of a requirement, and which may write it. It settles no merge yet: `catalyst merge table` shows it
+# and `catalyst merge report` says what it would have decided. A criterion replaces a line in its IAM/merge.json. A part
+# no line names is an admin's to decide. A line grants no command.
+merge:
+  REQ:
+    title: { decides: [product-owner], writes: [developer, tech-lead] }
+    fields:
+      Feature: { decides: [product-owner], writes: [developer, tech-lead] }
+      Targets: { decides: [tech-lead], how: list }
+      Domain: { decides: [tech-lead] }
+      Assignee: { decides: [scrum-master], writes: [developer, tech-lead] }
+    sections:
+      Summary: { decides: [product-owner], writes: [developer, tech-lead] }
+      Design / implementation plan: { decides: [tech-lead], writes: [developer] }
+      Test plan: { decides: [qa], writes: [developer] }
 
 contributions:
   rules_of_rules: rules-of-rules.module.md
