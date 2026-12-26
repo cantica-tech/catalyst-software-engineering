@@ -101,7 +101,26 @@ module's commands; `catalyst role document` composes them for the provider.
 | Tech Lead / Architect (`tech-lead`) | vet a requirement's rule target(s), `/create-adr`, `/create-req`, `/create-step` | `full` |
 | Developer (`developer`) | implement requirements and bugs, `/create-bug`, `/create-req`, `/create-step`, `/create-test` | `propose` |
 | QA / Tester (`qa`) | verify a rule's test coverage, `/create-bug`, `/create-test` | `propose` |
-| Stakeholder (`stakeholder`) | propose feature ideas and roadmap items | `none` |
+| Stakeholder (`stakeholder`) | propose feature ideas and roadmap items | `propose` |
+
+## Who decides each part of a requirement
+
+`merge` in `module.yaml` (catalyst ADR-000053, kernel `0.139.0` or later) says
+whose version should stand when two people change the same part of a
+requirement at once. It settles no merge yet: `catalyst merge table REQ`
+shows it, and `catalyst merge report` says what it would have decided.
+
+| Part | Decides | May write |
+|---|---|---|
+| Title, `Feature`, Summary | Product Owner | Developer, Tech Lead |
+| `Targets` (a list: both sides' changes apply), `Domain` | Tech Lead | |
+| Design / implementation plan | Tech Lead | Developer |
+| Test plan | QA | Developer |
+| `Assignee` | Scrum Master | Developer, Tech Lead |
+| Every other part | an admin | |
+
+A line grants no command. A criterion replaces a line in its
+`IAM/merge.json`.
 
 ## Pull-request gates
 
