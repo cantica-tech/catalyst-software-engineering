@@ -106,9 +106,17 @@ module's commands; `catalyst role document` composes them for the provider.
 ## Who decides each part of a requirement
 
 `merge` in `module.yaml` (catalyst ADR-000053, kernel `0.139.0` or later) says
-whose version should stand when two people change the same part of a
-requirement at once. It settles no merge yet: `catalyst merge table REQ`
-shows it, and `catalyst merge report` says what it would have decided.
+which role decides each part of a requirement, and which may write it.
+`catalyst merge table REQ` shows it. It decides nothing until an admin of the
+criterion turns it on with `catalyst merge on` (kernel `0.142.0` or later).
+From then on:
+
+- who decides a part changes it directly;
+- who may write it proposes a change, which goes to who decides;
+- anyone else's change to it waits as a proposal, or is refused.
+
+It settles no merge: two people who both decide a part and change it at once
+are asked. `catalyst merge report` says what it would have decided.
 
 | Part | Decides | May write |
 |---|---|---|
@@ -119,8 +127,8 @@ shows it, and `catalyst merge report` says what it would have decided.
 | `Assignee` | Scrum Master | Developer, Tech Lead |
 | Every other part | an admin | |
 
-A line grants no command. A criterion replaces a line in its
-`IAM/merge.json`.
+A line gives the right to its part, and to nothing else. A criterion replaces
+a line in its `IAM/merge.json`.
 
 ## Pull-request gates
 

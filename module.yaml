@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 5.2.0
+version: 5.2.1
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -655,9 +655,10 @@ roles:
     reconciliation: propose
 
 # The merge table (catalyst ADR-000053, REQ-000145; kernel >=0.139.0 reads it): which role
-# decides each part of a requirement, and which may write it. It settles no merge yet: `catalyst merge table` shows it
-# and `catalyst merge report` says what it would have decided. A criterion replaces a line in its IAM/merge.json. A part
-# no line names is an admin's to decide. A line grants no command.
+# decides each part of a requirement, and which may write it. `catalyst merge table` shows it. From kernel 0.142.0
+# (REQ-000149), once an admin of the criterion turned it on (`catalyst merge on`), who decides a part changes it, who
+# writes it proposes, and anyone else's change waits; it settles no merge. A criterion replaces a line in its
+# IAM/merge.json. A part no line names is an admin's to decide. A line gives a right to its part, and to nothing else.
 merge:
   REQ:
     title: {decides: [product-owner], writes: [developer, tech-lead]}

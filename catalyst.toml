@@ -1,16 +1,25 @@
-# catalyst project file: names this project's criterion ($HOME/.catalyst/projects/<project_name>/criterion). Never a path.
-project_name = "catalyst-software-engineering"
+# catalyst project file: names this project's criterion ($HOME/.catalyst/projects/<name>/criterion). Never a path.
 format = "1.0-rc"
-kernel_version = "0.138.1"
+
+[project]
+name = "catalyst-software-engineering"
+workspace = "catalyst-fleet"
+created = "2026-12-13"
+created_by = "Olivier Steck"
+updated = "2026-12-29"
+
+[catalyst]
+kernel = "0.142.0"
 module = "software-engineering"
 agent = "claude-code"
-repoed = true
-created_by = "Olivier Steck"
-created = "2026-12-13"
-updated = "2026-12-18"
-journal_since = "0d4e3012d8f3144083c60327a2b1977da49062ce"
-product_provider = "github"
-criterion_provider = "github"
-workspace = "catalyst-fleet"
-catalyst_repo_url = "git@github.com:cantica-tech/catalyst-software-engineering-criterion.git"
-criterion_branch = "criterion"
+
+[criterion]
+url = "git@github.com:cantica-tech/catalyst-software-engineering-criterion.git"
+branch = "criterion"
+provider = "github"
+
+[product]
+provider = "github"
+
+[journal]
+since = "0d4e3012d8f3144083c60327a2b1977da49062ce"

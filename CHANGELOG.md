@@ -4,6 +4,13 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## 5.2.1 — 2026-12-29
+
+Requires kernel `0.139.0`. No migration: only the texts change.
+
+- The module's texts say what its table of who decides each part of a requirement does from kernel `0.142.0`, once an
+  admin turns it on with `catalyst merge on` (catalyst REQ-000149-yCNjAMXO). The table itself is the same.
+
 ## 5.2.0 — 2026-12-26
 
 Requires kernel `0.139.0`. No migration: no file changes shape.
