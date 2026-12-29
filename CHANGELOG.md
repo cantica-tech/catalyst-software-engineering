@@ -4,7 +4,7 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
-## 5.2.1 — unreleased
+## 5.2.1 — 2026-12-29
 
 Requires kernel `0.139.0`. No migration: only the texts change.
 
