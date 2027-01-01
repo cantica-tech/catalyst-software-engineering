@@ -4,9 +4,9 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
-## Unreleased
+## 5.3.1 — 2027-01-01
 
-No migration: no file changes shape.
+Requires kernel `0.144.0`. No migration: no file changes shape.
 
 - The `test` definition has a version 2, which says that a `Disabled` test is closed and verifies nothing. A project
   keeps the definition it has (INV-23) until `/migrate-definition test 2`; a new project gets version 2.
