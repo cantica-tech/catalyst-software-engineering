@@ -1,6 +1,6 @@
 id: software-engineering
 name: Software Engineering Process Module
-version: 5.2.1
+version: 5.3.0
 description: Standard software engineering process module governing requirements, bugs, house-keeping, tests, steps, features, roadmaps, and decisions.
 grounding_type: rule
 format: 3
@@ -19,7 +19,7 @@ aliases:
   INV-15: INV-SE-3
   INV-27: INV-SE-4
   INV-28: INV-SE-5
-kernel_version: ">=0.139.0"
+kernel_version: ">=0.144.0"
 
 # Ceremony tiers (rr-META-006, kernel >=0.55.0 reads them; an older kernel
 # applies the same three by default). SE-L1: the tier decides the artifact.
@@ -294,7 +294,8 @@ entities:
       # rr-SE-006: verified only by its tests, all passing.
       Verified:
         - nonempty: Tests since 2026-12-10
-        - children_closed: Tests since 2026-12-10
+        # closed is not enough: a Disabled test is closed and verifies nothing (kernel >=0.144.0)
+        - children_status: Tests / Passing since 2026-12-10
       # rr-SE-007: no test can be written: say why.
       Not testable:
         - section_written: Why no test since 2026-12-10
@@ -363,7 +364,7 @@ entities:
     grounding_field: Targets
     # shown under the functional requirement it verifies (kernel >=0.134.0)
     parent_field: Functional requirements
-    status_hint: "exactly one of `Draft` / `Active` / `Passing` / `Failing` / `Disabled` (the test ETD's `allowed_values`; starts `Draft`; `Passing` is its closed state)"
+    status_hint: "exactly one of `Draft` / `Active` / `Passing` / `Failing` / `Disabled` (the test ETD's `allowed_values`; starts `Draft`; `Passing` and `Disabled` are its closed states)"
     fields:
       Assignee:
         kind: user
@@ -396,8 +397,11 @@ entities:
         hint: "the date of its last successful run and the command that ran it (`2026-12-09 — pytest tests/test_x.py -k test_y`) — required to be `Passing` (`Rules-of-Rules.md` rr-SE-004, rr-SE-006)"
     states: [Draft, Active, Passing, Failing, Disabled]
     initial: Draft
-    closed: [Passing]
+    closed: [Passing, Disabled]
     guards:
+      Disabled:
+        # rr-SE-004: a disabled test says why; tests disabled before 5.3.0 are spared.
+        - section_written: Actual outcome since 2026-12-31
       Passing:
         # rr-SE-006: a passing test says when it last passed; tests passing before it are spared.
         - nonempty: Last passed since 2026-12-10

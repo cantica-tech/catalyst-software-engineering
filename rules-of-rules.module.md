@@ -61,7 +61,9 @@ verifies (many to many; `catalyst new` and `catalyst link` keep the
 back-references). It names functional requirements, never a whole
 requirement (rr-SE-006). A test
 is not `Passing` without its Actual outcome from a real run; `Failing` and
-`Disabled` say why there.
+`Disabled` say why there (for `Disabled`, its guard). A `Disabled` test is
+closed: it is kept for the record, not as work to do, and it verifies
+nothing (rr-SE-006).
 
 ## 5. `rr-SE-005` Decisions are recorded, and superseded, never rewritten
 

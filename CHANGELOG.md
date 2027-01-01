@@ -4,6 +4,15 @@ What each version of the `software-engineering` module changes for a deployment.
 shape has a migration in [`migrations/`](migrations/migrations.md), which also records the versions before this
 changelog started.
 
+## 5.3.0 — 2027-01-01
+
+Requires kernel `0.144.0`, for its `children_status` guard. No migration: no file changes shape.
+
+- A `Disabled` test is closed: it leaves the backlog. It needs its Actual outcome written, saying why, to be moved
+  there; tests disabled before are spared.
+- A functional requirement is still `Verified` only when all its tests are `Passing`: a `Disabled` one does not count,
+  closed or not.
+
 ## 5.2.1 — 2026-12-29
 
 Requires kernel `0.139.0`. No migration: only the texts change.
